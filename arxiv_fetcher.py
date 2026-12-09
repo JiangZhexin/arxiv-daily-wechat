@@ -7,7 +7,7 @@ arxiv_fetcher.py
 - arXiv 的搜索 API（export.arxiv.org/api/query）对新公告论文的索引有延迟
   （新论文在网页立即可见，但 API 搜索要过数小时到 1 天才收录），
   导致早上定时抓取经常拿到 0 篇。
-- RSS 源（arxiv.org/rss/{分类}）与网页公告列表实时同步，没有索引延迟。
+- RSS 源（rss.arxiv.org/rss/{分类}）与网页公告列表实时同步，没有索引延迟。
 
 本模块只依赖标准库 xml.etree 和 requests。
 """
@@ -19,7 +19,14 @@ from datetime import datetime, timedelta, timezone
 
 import requests
 
-ARXIV_RSS_URL = "https://arxiv.org/rss/{cat}"
+# arXiv 已把 RSS 迁到独立域名 rss.arxiv.org。旧的 arxiv.org/rss/{cat} 现在只会
+# 302 跳到 export.arxiv.org/rss/{cat}，而该地址已下线、直接返回 403 Forbidden，
+# 会让整个 workflow 在「抓取」这一步失败。所以这里直接请求新地址，并保留旧地址做兜底。
+ARXIV_RSS_URLS = [
+    "https://rss.arxiv.org/rss/{cat}",
+    "https://arxiv.org/rss/{cat}",
+]
+ARXIV_RSS_URL = ARXIV_RSS_URLS[0]
 ARXIV_API_URL = "https://export.arxiv.org/api/query"
 
 # arXiv Atom/RSS 用到的 XML 命名空间
@@ -179,11 +186,22 @@ def _fetch_missing_authors(papers, headers, timeout=60):
 
 
 def _fetch_rss(cat, headers, timeout=60):
-    """抓取单个分类的 RSS，返回 (根元素, 文本)。"""
-    url = ARXIV_RSS_URL.format(cat=cat)
-    resp = requests.get(url, headers=headers, timeout=timeout)
-    resp.raise_for_status()
-    return ET.fromstring(resp.text), resp.text
+    """抓取单个分类的 RSS，返回 (根元素, 文本)。
+
+    依次尝试 ARXIV_RSS_URLS 里的每个地址（首选 rss.arxiv.org，旧地址兜底），
+    全部失败时抛出最后一个异常，交给上层重试。
+    """
+    last_exc = None
+    for tpl in ARXIV_RSS_URLS:
+        url = tpl.format(cat=cat)
+        try:
+            resp = requests.get(url, headers=headers, timeout=timeout)
+            resp.raise_for_status()
+            return ET.fromstring(resp.text), resp.text
+        except (requests.RequestException, ET.ParseError) as exc:
+            last_exc = exc
+            print(f"  [警告] RSS {cat} 抓取失败（{url}）: {exc}")
+    raise last_exc
 
 
 def fetch_new_papers(
@@ -221,7 +239,7 @@ def fetch_new_papers(
             try:
                 root, resp_text = _fetch_rss(cat, headers)
                 break
-            except requests.RequestException as exc:
+            except (requests.RequestException, ET.ParseError) as exc:
                 if attempt == retries - 1:
                     raise RuntimeError(f"arXiv RSS 请求失败（{cat}）: {exc}") from exc
                 time.sleep(5 * (attempt + 1))
@@ -245,9 +263,10 @@ def fetch_new_papers(
             if not short_id or short_id in seen_ids:
                 continue
 
-            # announce_type: new / cross / replace（replace 是更新，不算新论文）
+            # announce_type: new / cross / replace / replace-cross
+            # replace 与 replace-cross 都是「旧论文的更新版」，不算新论文，一并跳过
             announce = item.findtext("arxiv:announce_type", default="", namespaces=NS) or ""
-            if announce == "replace":
+            if announce.startswith("replace"):
                 continue
 
             title = " ".join((item.findtext("title", default="") or "").split())
