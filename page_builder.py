@@ -25,6 +25,7 @@ CATEGORY_NAMES = {
     "math.GR": "群论",
     "math.MG": "度量几何",
     "math.NT": "数论",
+    "math.DS": "动力系统",
 }
 
 
