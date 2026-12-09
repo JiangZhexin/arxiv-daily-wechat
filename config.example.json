@@ -1,6 +1,6 @@
 {
   "arxiv": {
-    "categories": ["math.DG", "math.GN", "math.GT", "math.GR", "math.MG", "math.NT"],
+    "categories": ["math.DG", "math.GN", "math.GT", "math.GR", "math.MG", "math.NT", "math.DS"],
     "hours_back": 30,
     "max_results": 300,
     "max_papers_per_run": 200

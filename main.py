@@ -70,10 +70,11 @@ CATEGORY_NAMES = {
     "math.GR": "群论",
     "math.MG": "度量几何",
     "math.NT": "数论",
+    "math.DS": "动力系统",
 }
 
 # 默认抓取的 arXiv 分类（按需增删）
-DEFAULT_CATEGORIES = ["math.DG", "math.GN", "math.GT", "math.GR", "math.MG", "math.NT"]
+DEFAULT_CATEGORIES = ["math.DG", "math.GN", "math.GT", "math.GR", "math.MG", "math.NT", "math.DS"]
 
 # 已推送论文记录（防止窗口扩大后重复推送；由 workflow 提交回仓库保留）
 STATE_FILE = "last_pushed.json"

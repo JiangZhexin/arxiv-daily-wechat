@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-每天自动抓取 arXiv 上 **微分几何（math.DG）、一般拓扑（math.GN）、几何拓扑（math.GT）、群论（math.GR）、度量几何（math.MG）、数论（math.NT）** 的新论文，用 **DeepSeek 生成 AI 总结与中英文摘要**，通过**微信公众号测试号**推送 **1 条汇总消息** 到你的微信，点击即可跳转到 **GitHub Pages 推文网页**（按分区列出全部论文，每篇含 AI 总结、中文摘要翻译、英文摘要原文与 arXiv 链接）。
+每天自动抓取 arXiv 上 **微分几何（math.DG）、一般拓扑（math.GN）、几何拓扑（math.GT）、群论（math.GR）、度量几何（math.MG）、数论（math.NT）、动力系统（math.DS）** 的新论文，用 **DeepSeek 生成 AI 总结与中英文摘要**，通过**微信公众号测试号**推送 **1 条汇总消息** 到你的微信，点击即可跳转到 **GitHub Pages 推文网页**（按分区列出全部论文，每篇含 AI 总结、中文摘要翻译、英文摘要原文与 arXiv 链接）。
 
 - 完全免费（GitHub Actions 定时 + DeepSeek 日均约 0.02 元）
 - 不需要服务器、不需要电脑开机
@@ -117,7 +117,7 @@ git push -u origin main
 
 | Variable 名称 | 默认值 | 作用 |
 |---|---|---|
-| `ARXIV_CATEGORIES` | `math.DG,math.GN,math.GT,math.GR,math.MG,math.NT` | 抓哪些分类 |
+| `ARXIV_CATEGORIES` | `math.DG,math.GN,math.GT,math.GR,math.MG,math.NT,math.DS` | 抓哪些分类 |
 | `ARXIV_HOURS_BACK` | `30` | 回看最近多少小时的论文（临时想看历史可调大，如 `120`） |
 | `ARXIV_MAX_PAPERS` | `200` | 单次最多推送多少篇 |
 | `WECHAT_MODE` | `digest` | `digest`=每天 1 条汇总；`detailed`=每篇 1 条含中英文摘要 |
@@ -173,14 +173,14 @@ DEEPSEEK_API_KEY=sk-xxx WECHAT_APP_ID=wx... python main.py --dry-run
 
 ## 四、如何修改抓取的分区（分类）
 
-系统默认抓取 6 个数学分区。改分区有**两种方法**，推荐方法一（不用动代码）。
+系统默认抓取 7 个数学分区。改分区有**两种方法**，推荐方法一（不用动代码）。
 
 ### 方法一：在 GitHub Variables 里改（推荐，不用改代码）
 
 仓库 → **Settings → Secrets and variables → Actions → Variables** → 编辑 `ARXIV_CATEGORIES`，填你要的分区代码，**逗号分隔**，例如：
 
 ```
-math.DG,math.GN,math.GT,math.GR,math.MG,math.NT,math.AP
+math.DG,math.GN,math.GT,math.GR,math.MG,math.NT,math.DS
 ```
 
 改完点 **Run workflow** 即可生效。
@@ -202,6 +202,7 @@ math.DG,math.GN,math.GT,math.GR,math.MG,math.NT,math.AP
 | `math.FA` | 泛函分析 | `math.LO` | 数理逻辑 |
 | `math.OA` | 算子代数 | `math.PR` | 概率论 |
 | `math.RT` | 表示论 | `math.SG` | 辛几何 |
+| `math.DS` | 动力系统 | `nlin.CD` | 元胞自动机 / 格子气体 |
 | `math.SP` | 谱理论 | `math.ST` | 统计理论 |
 
 完整列表见 [arXiv 分类大全](https://arxiv.org/category_taxonomy)。
